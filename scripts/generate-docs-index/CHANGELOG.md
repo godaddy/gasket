@@ -1,5 +1,15 @@
 # generate-docs-index
 
+## 7.4.48
+
+### Patch Changes
+
+- Updated dependencies [3eb6597]
+  - @gasket/plugin-middleware@7.5.8
+  - @gasket/plugin-manifest@7.3.10
+  - @gasket/plugin-morgan@7.4.1
+  - @gasket/plugin-redux@7.4.5
+
 ## 7.4.47
 
 ### Patch Changes
