@@ -84,6 +84,18 @@ describe('Express', () => {
     expect(next).toHaveBeenCalled();
   });
 
+  it('resolves only after lifecycle middleware is applied', async () => {
+    const lifecycleMiddleware = vi.fn();
+    gasket.execApply = vi.fn(async (lifecycle, fn) => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      await fn({ name: 'mock-plugin' }, async () => lifecycleMiddleware);
+    });
+
+    await express(gasket, app);
+
+    expect(app.use).toHaveBeenCalledWith(lifecycleMiddleware);
+  });
+
   it('attaches a logger to the request', async () => {
     const augmentedLogger = { info: vi.fn() };
     gasket.logger = { child: vi.fn().mockReturnValue(augmentedLogger) };

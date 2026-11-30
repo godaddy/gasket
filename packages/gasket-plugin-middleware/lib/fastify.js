@@ -46,5 +46,5 @@ export default async function fastify(gasket, app) {
   applyCookieParser(expressApp, middlewarePattern);
   applyCompression(expressApp, compressionConfig);
 
-  executeMiddlewareLifecycle(gasket, expressApp, middlewarePattern);
+  await executeMiddlewareLifecycle(gasket, expressApp, middlewarePattern);
 };

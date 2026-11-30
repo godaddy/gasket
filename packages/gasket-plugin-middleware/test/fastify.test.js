@@ -51,6 +51,21 @@ describe('fastify', () => {
     expect(app.register).toHaveBeenCalled();
   });
 
+  it('resolves only after lifecycle middleware is applied', async () => {
+    const lifecycleMiddleware = vi.fn();
+    // `set` makes the mock pass the Express-app check that gates applying middleware
+    const expressApp = { ...app, set: vi.fn() };
+    expressApp.express = expressApp;
+    gasket.execApply = vi.fn(async (lifecycle, fn) => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      await fn({ name: 'mock-plugin' }, async () => lifecycleMiddleware);
+    });
+
+    await fastify(gasket, expressApp);
+
+    expect(expressApp.use).toHaveBeenCalledWith(lifecycleMiddleware);
+  });
+
   it('adds middleware to attach res.locals', async () => {
     await fastify(gasket, app);
 

@@ -154,6 +154,33 @@ export default {
 }
 ```
 
+### Ordering
+
+This plugin applies all `middleware` lifecycle results during its own `express`
+or `fastify` hook, and that hook resolves only once they are applied.
+
+- **Middleware before middleware:** use `timing` on the `middleware` hook,
+  relative to other plugins.
+- **Routes behind middleware:** register them in an `express` or `fastify` hook
+  timed after this plugin, so requests pass through the lifecycle middleware
+  first.
+- **Error handlers:** use the `errorMiddleware` lifecycle, which runs after the
+  `express` or `fastify` lifecycle.
+
+```js
+export default {
+  name: 'sample-proxy-plugin',
+  hooks: {
+    express: {
+      timing: { after: ['@gasket/plugin-middleware'] },
+      handler: function (gasket, app) {
+        app.use('/proxy', proxyHandler);
+      }
+    }
+  }
+}
+```
+
 ## Logging
 
 This plugin attaches a `logger` object to the request object.
