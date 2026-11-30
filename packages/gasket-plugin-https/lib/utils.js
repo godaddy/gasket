@@ -17,6 +17,16 @@ function withPathname(target) {
 }
 
 /**
+ * Summarize a request failure for the log. Error properties and messages can hold request data,
+ * such as the full URL in the `input` of an invalid-URL error.
+ * @param {any} err - Error from proxying a request
+ * @returns {{ name?: string, code?: string }} Error name and code
+ */
+function requestFailure(err) {
+  return { name: err?.name, code: err?.code };
+}
+
+/**
  * Serve the proxy on a node http(s) server.
  * http-proxy-3 would serve HTTP/2 over TLS, and its passes can throw synchronously on a
  * malformed request URL, which would crash the process.
@@ -37,7 +47,7 @@ function listen(proxy, { ssl, ws, port, logger }) {
     try {
       proxy.web(req, res);
     } catch (err) {
-      logger.error('Request failed to proxy:', err);
+      logger.error('Request failed to proxy:', requestFailure(err));
       if (res.headersSent) return void res.destroy();
       res.writeHead(400, { 'content-type': 'text/plain' });
       res.end('Bad Request');
@@ -49,7 +59,7 @@ function listen(proxy, { ssl, ws, port, logger }) {
       try {
         proxy.ws(req, socket, head);
       } catch (err) {
-        logger.error('Request failed to proxy:', err);
+        logger.error('Request failed to proxy:', requestFailure(err));
         socket.destroy();
       }
     });
@@ -96,7 +106,7 @@ function startProxy(opts, logger) {
   if (proxyOpts.forward) proxyOpts.forward = withPathname(proxyOpts.forward);
   // Object targets may use the http-proxy shape; http-proxy-3 coerces `port` and withPathname maps `path`.
   const proxy = createServer(/** @type {import('http-proxy-3').ServerOptions} */ (proxyOpts)).on('error', (e, req, res) => {
-    logger.error('Request failed to proxy:', e);
+    logger.error('Request failed to proxy:', requestFailure(e));
     // Answer the client so a failing target does not leave its connection open.
     if (res instanceof ServerResponse && !res.headersSent) {
       res.writeHead(502, { 'content-type': 'text/plain' });

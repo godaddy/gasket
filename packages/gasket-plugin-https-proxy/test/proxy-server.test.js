@@ -96,21 +96,22 @@ describe('proxy server', () => {
    * Start the proxy through the real startProxyServer action.
    * @param {object} [overrides] - httpsProxy config overrides
    * @param {object} [base] - httpsProxy config to start from
-   * @returns {Promise<{ port: number, server: any }>} The proxy's port and server
+   * @returns {Promise<{ port: number, server: any, logger: object }>} The proxy's port, server, and logger
    */
   async function startProxy(overrides = {}, base = { target: { host: 'localhost', port: targetPort } }) {
     const port = await freePort();
+    const logger = { info: vi.fn(), error: vi.fn() };
     const gasket = {
       isReady: Promise.resolve(),
       exec: vi.fn(),
       execWaterfall: (_, config) => config,
-      logger: { info: vi.fn(), error: vi.fn() },
+      logger,
       config: { httpsProxy: { ...base, port, ...overrides } }
     };
     const server = await startProxyServer(gasket);
     servers.push(server);
     await listening(port);
-    return { port, server };
+    return { port, server, logger };
   }
 
   beforeAll(async () => {
@@ -145,6 +146,32 @@ describe('proxy server', () => {
 
       expect(await rawRequest(port, payload, { tls: useTls })).toBe(expected);
       expect(await rawRequest(port, CONTROL, { tls: useTls })).toBe('HTTP/1.1 200 OK');
+    });
+  });
+
+  describe('request failure logs', () => {
+    const SECRET = 'SECRET123';
+    const upgrade = (url) => `GET ${url} HTTP/1.1\r\nHost: localhost\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n` +
+      'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\nSec-WebSocket-Version: 13\r\n\r\n';
+
+    it.each([
+      ['an invalid URL', absolute(`http://[/?token=${SECRET}`)],
+      ['an out-of-range port', absolute(`http://a:99999/?token=${SECRET}`)],
+      ['an invalid URL on ws upgrade', upgrade(`http://[::1/x?token=${SECRET}`)]
+    ])('omit the request URL for %s', async (_, payload) => {
+      const { port, logger } = await startProxy({ ws: true });
+      await rawRequest(port, payload);
+
+      expect(logger.error).toHaveBeenCalledWith('Request failed to proxy:', { name: 'TypeError', code: 'ERR_INVALID_URL' });
+      expect(JSON.stringify(logger.error.mock.calls)).not.toContain(SECRET);
+    });
+
+    it('report the code when the target is down', async () => {
+      const deadPort = await freePort();
+      const { port, logger } = await startProxy({}, { target: { host: 'localhost', port: deadPort } });
+      await rawRequest(port, CONTROL);
+
+      expect(logger.error).toHaveBeenCalledWith('Request failed to proxy:', expect.objectContaining({ code: 'ECONNREFUSED' }));
     });
   });
 
