@@ -130,7 +130,7 @@ describe('actions', () => {
     });
 
     it('logs an error if the proxy server fails to start', async () => {
-      const error = new Error('Failed to start');
+      const error = Object.assign(new Error('Failed to start'), { code: 'EACCES' });
       mockCreateServer.on.mockImplementationOnce((event, handler) => {
         if (event === 'error') handler(error);
         return mockCreateServer;
@@ -138,7 +138,7 @@ describe('actions', () => {
 
       await startProxyServer(mockGasket);
 
-      expect(mockLogger.error).toHaveBeenCalledWith('Request failed to proxy:', error);
+      expect(mockLogger.error).toHaveBeenCalledWith('Request failed to proxy:', { name: 'Error', code: 'EACCES' });
     });
 
     describe('error handler', () => {
@@ -191,11 +191,11 @@ describe('actions', () => {
         expect(() => onError(new Error('boom'))).not.toThrow();
       });
 
-      it('still logs the error', () => {
-        const error = new Error('ECONNREFUSED');
+      it('logs the error name and code only', () => {
+        const error = Object.assign(new Error('connect ECONNREFUSED 127.0.0.1:3000'), { code: 'ECONNREFUSED' });
         onError(error, {}, { destroy: vi.fn() });
 
-        expect(mockLogger.error).toHaveBeenCalledWith('Request failed to proxy:', error);
+        expect(mockLogger.error).toHaveBeenCalledWith('Request failed to proxy:', { name: 'Error', code: 'ECONNREFUSED' });
       });
     });
 
