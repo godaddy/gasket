@@ -1,5 +1,11 @@
 # `@gasket/plugin-middleware`
 
+## 7.5.8
+
+### Patch Changes
+
+- 3eb6597: Wait for the `middleware` lifecycle in the `express` and `fastify` hooks, so plugins timed after this one register routes behind lifecycle middleware
+
 ## 7.5.7
 
 ### Patch Changes
