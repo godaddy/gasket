@@ -152,6 +152,42 @@ describe('startProxy', () => {
     });
   });
 
+  describe('request failure logs', () => {
+    const SECRET = 'SECRET123';
+
+    /**
+     * Start a dev proxy with its own logger.
+     * @param {object} [proxyTarget] - Proxy target
+     * @returns {Promise<{ port: number, errors: any[] }>} The proxy's port and its logger.error calls
+     */
+    async function proxyWithLogger(proxyTarget = { host: 'localhost', port: targetPort }) {
+      const port = await freePort();
+      const ownLogger = { info: vi.fn(), error: vi.fn() };
+      proxies.push(startProxy({ port, target: proxyTarget, ws: true }, ownLogger));
+      await listening(port);
+      return { port, errors: ownLogger.error.mock.calls };
+    }
+
+    it.each([
+      ['an invalid URL', get('', `http://[/?token=${SECRET}`)],
+      ['an invalid URL on ws upgrade', get('Upgrade: websocket\r\nSec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\r\n' +
+        'Sec-WebSocket-Version: 13\r\n', `http://[::1/x?token=${SECRET}`).replace('Connection: close', 'Connection: Upgrade')]
+    ])('omit the request URL for %s', async (_, payload) => {
+      const { port, errors } = await proxyWithLogger();
+      await rawRequest(port, payload);
+
+      expect(errors).toEqual([['Request failed to proxy:', { name: 'TypeError', code: 'ERR_INVALID_URL' }]]);
+      expect(JSON.stringify(errors)).not.toContain(SECRET);
+    });
+
+    it('report the code when the target is down', async () => {
+      const { port, errors } = await proxyWithLogger({ host: 'localhost', port: await freePort() });
+      await rawRequest(port, get());
+
+      expect(errors).toEqual([['Request failed to proxy:', expect.objectContaining({ code: 'ECONNREFUSED' })]]);
+    });
+  });
+
   describe('target failures', () => {
     it('responds 502 when the target is down', async () => {
       const port = await proxyTo({ host: 'localhost', port: await freePort() });
