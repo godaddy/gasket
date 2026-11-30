@@ -1,5 +1,11 @@
 # `@gasket/plugin-https-proxy`
 
+## 7.6.1
+
+### Patch Changes
+
+- ee56a80: Log only the error name and code when a request fails to proxy, so request URLs do not reach the logs
+
 ## 7.6.0
 
 ### Minor Changes

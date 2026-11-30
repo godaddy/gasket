@@ -1,5 +1,15 @@
 # `@gasket/preset-api`
 
+## 7.7.1
+
+### Patch Changes
+
+- Updated dependencies [ee56a80]
+  - @gasket/plugin-https@7.5.1
+  - @gasket/plugin-express@7.5.5
+  - @gasket/plugin-fastify@7.5.7
+  - @gasket/plugin-logger@7.5.1
+
 ## 7.7.0
 
 ### Minor Changes

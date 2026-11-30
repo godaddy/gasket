@@ -1,5 +1,17 @@
 # `@gasket/preset-nextjs`
 
+## 7.6.21
+
+### Patch Changes
+
+- Updated dependencies [ee56a80]
+  - @gasket/plugin-https-proxy@7.6.1
+  - @gasket/plugin-https@7.5.1
+  - @gasket/plugin-express@7.5.5
+  - @gasket/plugin-intl@7.6.11
+  - @gasket/plugin-logger@7.5.1
+  - @gasket/plugin-nextjs@7.8.1
+
 ## 7.6.20
 
 ### Patch Changes
