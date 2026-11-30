@@ -80,5 +80,5 @@ export default async function express(gasket, app) {
   applyCookieParser(app, middlewarePattern);
   applyCompression(app, compressionConfig);
 
-  executeMiddlewareLifecycle(gasket, app, middlewarePattern);
+  await executeMiddlewareLifecycle(gasket, app, middlewarePattern);
 };
