@@ -54,7 +54,7 @@
     "deepmerge": "^4.3.1",
     "diagnostics": "^2.0.2",
     "is-plain-object": "^5.1.0",
-    "semver": "^7.8.5"
+    "semver": "^7.8.6"
   },
   "devDependencies": {
     "@gasket/cjs": "workspace:^",
