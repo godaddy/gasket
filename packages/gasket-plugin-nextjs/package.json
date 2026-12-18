@@ -90,14 +90,14 @@
     "react": ">=18",
     "react-dom": ">=18"
   },
-  "peerDependenciesMeta": {
-    "fastify": {
-      "optional": true
-    }
-  },
   "babel": {
     "presets": [
       "@babel/preset-react"
     ]
+  },
+  "peerDependenciesMeta": {
+    "fastify": {
+      "optional": true
+    }
   }
 }
